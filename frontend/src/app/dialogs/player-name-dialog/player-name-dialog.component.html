@@ -4,7 +4,7 @@
       : ('edit.player-name.header' | translate)
   }}</h1>
 
-<form mat-dialog-content (ngSubmit)="ref.close(name.value)">
+<form mat-dialog-content (ngSubmit)="ref.close(name.value.trim())">
   <mat-form-field subscriptSizing="dynamic">
     <mat-label>{{ 'edit.player-name.label' | translate }}</mat-label>
     <input matInput name="player" [formControl]="name" [autofocus]="true">
@@ -18,7 +18,7 @@
   <button mat-button [mat-dialog-close]="undefined">
     {{ 'edit.cancel' | translate }}
   </button>
-  <button mat-flat-button [mat-dialog-close]="name.value" [disabled]="name.invalid">
+  <button mat-flat-button [mat-dialog-close]="name.value.trim()" [disabled]="name.invalid">
     {{ 'edit.confirm' | translate }}
   </button>
 </div>

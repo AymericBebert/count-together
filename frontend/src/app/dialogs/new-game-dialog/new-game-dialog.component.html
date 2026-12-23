@@ -139,7 +139,7 @@
       }
     </mat-form-field>
     <button mat-icon-button type="submit" aria-label="Add player" style="margin-top: 4px"
-            [disabled]="playerName.invalid || !playerName.value"
+            [disabled]="playerName.invalid || !playerName.value.trim()"
             (click)="addPlayerName(); $event.preventDefault(); $event.stopPropagation()"
     >
       <mat-icon>add</mat-icon>

@@ -31,7 +31,7 @@ export class PlayerNameDialogComponent {
 
   public readonly name = new FormControl<string>(
     this.data.name,
-    {nonNullable: true, validators: [Validators.required]},
+    {nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)]},
   );
   public readonly isNew = this.data.isNew;
 }

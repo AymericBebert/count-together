@@ -50,7 +50,7 @@ export class NewGameDialogComponent {
   protected readonly gameSettings = new FormGroup({
     gameName: new FormControl<string>(
       this.data.fromGame?.name || '',
-      {nonNullable: true, validators: [Validators.required]},
+      {nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)]},
     ),
     gameType: new FormControl<GameType>(this.data.fromGame?.gameType || 'free', {nonNullable: true}),
     lowerScoreWins: new FormControl<boolean>(this.data.fromGame?.lowerScoreWins || false, {nonNullable: true}),
@@ -59,7 +59,10 @@ export class NewGameDialogComponent {
     turnNumberOffset: new FormControl<number>(this.data.fromGame?.turnNumberOffset ?? 0, {nonNullable: true}),
   });
 
-  protected readonly playerName = new FormControl<string>('', {nonNullable: true});
+  protected readonly playerName = new FormControl<string>(
+    '',
+    {nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)]},
+  );
 
   protected readonly selectedPlayers = signal<PlayerEdition[]>([]);
   protected readonly otherPlayers = signal<PlayerEdition[]>([]);
@@ -82,14 +85,14 @@ export class NewGameDialogComponent {
   }
 
   protected exportGame(): void {
-    if (this.playerName.value && this.playerName.valid) {
+    if (this.playerName.value.trim() && this.playerName.valid) {
       this.addPlayerName();
     }
     const gameSettings = this.gameSettings.getRawValue();
     this.ref.close({
       game: {
         gameId: 'new',
-        name: gameSettings.gameName,
+        name: gameSettings.gameName.trim(),
         gameType: gameSettings.gameType,
         lowerScoreWins: gameSettings.lowerScoreWins,
         isTurnBased: gameSettings.isTurnBased,
@@ -113,9 +116,14 @@ export class NewGameDialogComponent {
   }
 
   protected addPlayerName(): void {
+    const playerName = this.playerName.value.trim();
+    if (!playerName) {
+      return;
+    }
+
     this.selectedPlayers.update(players => [
-      ...players.filter(p => p.playerName !== this.playerName.value),
-      {playerName: this.playerName.value, oldPlayerId: -1},
+      ...players.filter(p => p.playerName !== playerName),
+      {playerName, oldPlayerId: -1},
     ]);
     this.playerName.setValue('');
   }

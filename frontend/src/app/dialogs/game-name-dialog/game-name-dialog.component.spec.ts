@@ -3,14 +3,17 @@ import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {vi} from 'vitest';
 import {translateTestingModule} from '../../testing/translate-testing-module';
 import {GameNameDialogComponent, GameNameDialogData} from './game-name-dialog.component';
 
 describe('GameNameDialogComponent', () => {
   let component: GameNameDialogComponent;
   let fixture: ComponentFixture<GameNameDialogComponent>;
+  let closeDialog: ReturnType<typeof vi.fn<(result: unknown) => void>>;
 
   beforeEach(async () => {
+    closeDialog = vi.fn<(result: unknown) => void>();
     TestBed.configureTestingModule({
       imports: [
         translateTestingModule,
@@ -18,7 +21,7 @@ describe('GameNameDialogComponent', () => {
       ],
       providers: [
         provideZonelessChangeDetection(),
-        {provide: MatDialogRef, useValue: {close: () => void 0}},
+        {provide: MatDialogRef, useValue: {close: closeDialog}},
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
@@ -43,5 +46,14 @@ describe('GameNameDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('trims the game name when confirming', () => {
+    component.name.setValue('  My Game  ');
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button[mat-flat-button]').click();
+
+    expect(closeDialog).toHaveBeenCalledWith('My Game');
   });
 });

@@ -28,6 +28,6 @@ export class GameNameDialogComponent {
 
   public readonly name = new FormControl<string>(
     this.data.name,
-    {nonNullable: true, validators: [Validators.required]},
+    {nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)]},
   );
 }
